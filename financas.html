@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Finanças | Pedro</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--line:#334155;--txt:#e2e8f0;--mut:#94a3b8;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:84px;font-size:15px}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:16px;font-weight:600}
+.nav-mes{display:flex;align-items:center;gap:6px}
+.nav-mes button{background:var(--card);border:1px solid var(--line);color:var(--txt);width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer}
+.nav-mes span{min-width:130px;text-align:center;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button,.chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 6px;font-size:14px;cursor:pointer}
+.seg button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 25%,transparent);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 12px;border-radius:999px}
+.chip.on{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:600}
+input[type=text],input[type=date]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:11px;font-size:16px;color-scheme:dark}
+.valor{font-size:28px!important;font-weight:700;text-align:center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--mut);font-size:14px}
+.btn{width:100%;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--green);color:#052e16;margin-top:14px}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600;font-size:14px;padding:11px;margin-top:8px}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:19px;margin-top:4px}
+.kpi.full{grid-column:1/-1}
+.bar{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.bar .t{background:var(--card2);border-radius:4px;height:10px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--red)}
+.lista .it{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+.lista .it:last-child{border-bottom:0}
+.d{font-size:12px;color:var(--mut)}
+.v{font-weight:600;white-space:nowrap}
+.del{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px}
+.tbl{overflow-x:auto;padding:0}
+table{border-collapse:collapse;font-size:12px;white-space:nowrap;width:100%}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+tr.sec td,tr.sec td:first-child{background:var(--card2);font-weight:700;text-transform:uppercase;font-size:11px;color:var(--mut)}
+tr.grp td{font-weight:600;color:var(--mut)}
+tr.tot td{font-weight:700}
+td.z{color:#475569}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:10}
+nav button{background:none;border:0;color:var(--mut);padding:14px 4px 18px;font-size:14px;cursor:pointer}
+nav button.on{color:var(--txt);font-weight:700;box-shadow:inset 0 2px 0 var(--green)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+.vazio{color:var(--mut);text-align:center;padding:16px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Finanças</h1>
+  <div class="nav-mes">
+    <button onclick="mudaMes(-1)">&#8249;</button>
+    <span id="mesLbl"></span>
+    <button onclick="mudaMes(1)">&#8250;</button>
+  </div>
+</header>
+<main id="app"></main>
+<nav id="tabs"></nav>
+<div id="toast"></div>
+
+<script>
+const KEY = 'financas_pedro_v1';
+const MES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const MES_L = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const TIPOS = {
+  despesa: { label:'Despesa', secao:'Despesas', cor:'#ef4444', grupos:{
+    'Casa': ['Energia','Água','Plano de Celular - VIVO','Mãe','Serviço casa','Eletrodomésticos','Outros'],
+    'Educação': ['Fies','Livros','Tec concurso','Outros'],
+    'Vida Diária': ['Supermercado','Jantar Fora','Roupas','Limpeza','Cabelo','Sapato','Itens Avulsos','Outros'],
+    'Entretenimento': ['Cinema/Netflix','Motel','Lazer/Bar','Outras Atividades'],
+    'Saúde': ['Academia','Nutricionista','Remédios/Rosto','Pasta de amendoim','Suplemento','Exames','Remédio cabelo','Remédios','Outros'],
+    'Outros': ['Lavagem carro','Gasolina','Uber','Ferramentas','Seguro Carro','Outros']
+  }},
+  renda: { label:'Renda', secao:'Renda', cor:'#22c55e', grupos:{
+    'Renda': ['Salários','Rendimento de Juros','Dividendos','Reembolsos','Artes','Diversos']
+  }},
+  economia: { label:'Economia', secao:'Economias', cor:'#3b82f6', grupos:{
+    'Economias': ['Fundo de emergência','Investimentos','Dividendos','Outros (13º)']
+  }},
+  emprestimo: { label:'Empréstimo', secao:'Empréstimos/Pagamentos', cor:'#f59e0b', grupos:{
+    'Empréstimos/Pagamentos': ['Bebe','Karla','Outros','Gastos extras']
+  }}
+};
+
+// Dividendos em Economias não reduzem o "Disponível para gastar" (igual à planilha)
+const deduz = e => !(e.tipo === 'economia' && e.item === 'Dividendos');
+
+const pad = n => String(n).padStart(2,'0');
+const hojeD = new Date();
+let ano = hojeD.getFullYear(), mes = hojeD.getMonth(), aba = 'lancar';
+let f = { tipo:'despesa', grupo:'Casa', item:null, valor:'', data:'', obs:'', fixo:false };
+let db = carregar();
+
+function carregar(){ try{ const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; }catch(e){ return []; } }
+function gravar(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('Erro ao salvar no navegador. Faça um backup.'); } }
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num = v => v ? v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '-';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prefixo = () => `${ano}-${pad(mes+1)}`;
+const doMes = p => db.filter(e => e.data.startsWith(p));
+function dataPadrao(){
+  return (ano === hojeD.getFullYear() && mes === hojeD.getMonth())
+    ? `${ano}-${pad(mes+1)}-${pad(hojeD.getDate())}` : `${prefixo()}-01`;
+}
+function parseValor(s){
+  s = String(s).trim().replace(/[R$\s]/g,'');
+  if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  const v = parseFloat(s);
+  return isNaN(v) ? 0 : Math.round(v*100)/100;
+}
+function toast(m){
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function resumo(lista){
+  const r = {renda:0, despesa:0, economia:0, emprestimo:0, ecoDeduz:0};
+  lista.forEach(e => { r[e.tipo] += e.valor; if (e.tipo === 'economia' && deduz(e)) r.ecoDeduz += e.valor; });
+  r.resultado = r.renda - r.despesa;
+  r.disponivel = r.resultado - r.ecoDeduz - r.emprestimo;
+  return r;
+}
+
+/* Navegação */
+function mudaMes(d){
+  if (aba === 'ano') ano += d;
+  else { mes += d; if (mes < 0){ mes = 11; ano--; } if (mes > 11){ mes = 0; ano++; } }
+  f.data = dataPadrao(); render();
+}
+function irAba(a){ aba = a; render(); }
+function render(){
+  document.getElementById('mesLbl').textContent = aba === 'ano' ? String(ano) : `${MES_L[mes]} ${ano}`;
+  document.getElementById('tabs').innerHTML = [['lancar','Lançar'],['mes','Mês'],['ano','Ano'],['dados','Dados']]
+    .map(([k,l]) => `<button class="${aba===k?'on':''}" onclick="irAba('${k}')">${l}</button>`).join('');
+  document.getElementById('app').innerHTML = {lancar:vLancar, mes:vMes, ano:vAno, dados:vDados}[aba]();
+}
+
+/* Lançar */
+function vLancar(){
+  const T = TIPOS[f.tipo], grupos = Object.keys(T.grupos);
+  if (!grupos.includes(f.grupo)) f.grupo = grupos[0];
+  const itens = T.grupos[f.grupo];
+  if (!f.data) f.data = dataPadrao();
+  const ult = doMes(prefixo()).slice(-5).reverse();
+  return `<div class="card">
+    <div class="lbl">Tipo</div>
+    <div class="seg">${Object.entries(TIPOS).map(([k,t]) =>
+      `<button style="--c:${t.cor}" class="${f.tipo===k?'on':''}" onclick="setTipo('${k}')">${t.label}</button>`).join('')}</div>
+    ${grupos.length > 1 ? `<div class="lbl">Categoria</div><div class="chips">${grupos.map((g,i) =>
+      `<button class="chip ${f.grupo===g?'on':''}" onclick="setGrupo(${i})">${esc(g)}</button>`).join('')}</div>` : ''}
+    <div class="lbl">Item</div>
+    <div class="chips">${itens.map((it,i) =>
+      `<button class="chip ${f.item===it?'on':''}" onclick="setItem(${i})">${esc(it)}</button>`).join('')}</div>
+    <div class="lbl">Valor (R$)</div>
+    <input id="iValor" class="valor" type="text" inputmode="decimal" placeholder="0,00" value="${esc(f.valor)}"
+      oninput="f.valor=this.value" onkeydown="if(event.key==='Enter')salvar()">
+    <div class="row">
+      <input type="date" value="${f.data}" onchange="f.data=this.value">
+      <input type="text" placeholder="Observação (opcional)" value="${esc(f.obs)}" oninput="f.obs=this.value">
+    </div>
+    <label class="check"><input type="checkbox" ${f.fixo?'checked':''} onchange="f.fixo=this.checked">
+      Fixo mensal (pode ser copiado para o mês seguinte)</label>
+    <button class="btn" onclick="salvar()">Salvar lançamento</button>
+  </div>
+  <div class="card"><div class="lbl">Últimos lançamentos de ${MES_L[mes]}</div>
+    <div class="lista">${ult.length ? ult.map(itemHTML).join('') : '<div class="vazio">Nenhum lançamento neste mês.</div>'}</div>
+  </div>`;
+}
+function setTipo(k){ f.tipo = k; f.grupo = Object.keys(TIPOS[k].grupos)[0]; f.item = null; render(); }
+function setGrupo(i){ f.grupo = Object.keys(TIPOS[f.tipo].grupos)[i]; f.item = null; render(); }
+function setItem(i){
+  f.item = TIPOS[f.tipo].grupos[f.grupo][i]; render();
+  const el = document.getElementById('iValor'); if (el) el.focus();
+}
+function salvar(){
+  const v = parseValor(f.valor);
+  if (!f.item) return toast('Escolha um item.');
+  if (v <= 0) return toast('Informe um valor válido.');
+  if (!f.data) return toast('Informe a data.');
+  db.push({ id:novoId(), data:f.data, tipo:f.tipo, grupo:f.grupo, item:f.item, valor:v, obs:f.obs.trim(), fixo:f.fixo });
+  gravar();
+  toast(`Salvo: ${f.item} ${brl(v)}`);
+  const [y,m] = f.data.split('-'); ano = +y; mes = +m - 1;
+  f.valor = ''; f.obs = ''; f.fixo = false;
+  render();
+  const el = document.getElementById('iValor'); if (el) el.focus();
+}
+function itemHTML(e){
+  const t = TIPOS[e.tipo] || {cor:'#94a3b8'};
+  const sinal = e.tipo === 'renda' ? '+' : '-';
+  return `<div class="it">
+    <div><div>${esc(e.item)}${e.fixo ? ' <span class="d">(fixo)</span>' : ''}</div>
+      <div class="d">${e.data.slice(8,10)}/${e.data.slice(5,7)} · ${esc(e.grupo)}${e.obs ? ' · ' + esc(e.obs) : ''}</div></div>
+    <div style="display:flex;align-items:center">
+      <span class="v" style="color:${t.cor}">${sinal} ${brl(e.valor)}</span>
+      <button class="del" title="Excluir" onclick="excluir('${e.id}')">&times;</button>
+    </div></div>`;
+}
+function excluir(id){
+  const e = db.find(x => x.id === id);
+  if (!e || !confirm(`Excluir ${e.item} ${brl(e.valor)}?`)) return;
+  db = db.filter(x => x.id !== id); gravar(); render();
+}
+
+/* Mês */
+function vMes(){
+  const lista = doMes(prefixo()).sort((a,b) => b.data.localeCompare(a.data));
+  const r = resumo(lista);
+  const porGrupo = Object.keys(TIPOS.despesa.grupos)
+    .map(g => [g, lista.filter(e => e.tipo==='despesa' && e.grupo===g).reduce((s,e) => s+e.valor, 0)])
+    .filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
+  const max = Math.max(...porGrupo.map(x => x[1]), 1);
+  const k = (l,v,c,cls='') => `<div class="kpi ${cls}"><small>${l}</small><b style="color:${c}">${brl(v)}</b></div>`;
+  const pm = mes === 0 ? 11 : mes - 1;
+  return `<div class="kpis">
+    ${k('Renda total', r.renda, 'var(--green)')}
+    ${k('Despesas totais', r.despesa, 'var(--red)')}
+    ${k('Resultado líquido', r.resultado, r.resultado >= 0 ? 'var(--txt)' : 'var(--red)')}
+    ${k('Economias', r.economia, 'var(--blue)')}
+    ${r.emprestimo ? k('Empréstimos/Pagamentos', r.emprestimo, 'var(--amber)', 'full') : ''}
+    ${k('Disponível para gastar', r.disponivel, r.disponivel >= 0 ? 'var(--green)' : 'var(--red)', 'full')}
+  </div>
+  <div class="card"><div class="lbl">Despesas por categoria</div>
+    ${porGrupo.length ? porGrupo.map(([g,v]) =>
+      `<div class="bar"><span>${esc(g)}</span><div class="t"><i style="width:${v/max*100}%"></i></div><span>${brl(v)}</span></div>`).join('')
+      : '<div class="vazio">Sem despesas neste mês.</div>'}
+  </div>
+  <button class="btn sec" onclick="copiarFixos()">Copiar lançamentos fixos de ${MES_L[pm]}</button>
+  <div class="card" style="margin-top:14px"><div class="lbl">Lançamentos (${lista.length})</div>
+    <div class="lista">${lista.length ? lista.map(itemHTML).join('') : '<div class="vazio">Nenhum lançamento neste mês.</div>'}</div>
+  </div>`;
+}
+function copiarFixos(){
+  const pm = mes === 0 ? 11 : mes - 1, pa = mes === 0 ? ano - 1 : ano;
+  const fixos = doMes(`${pa}-${pad(pm+1)}`).filter(e => e.fixo);
+  if (!fixos.length) return toast('Nenhum fixo no mês anterior.');
+  const atual = doMes(prefixo()), ultDia = new Date(ano, mes+1, 0).getDate();
+  let n = 0;
+  fixos.forEach(e => {
+    if (atual.some(x => x.fixo && x.tipo===e.tipo && x.grupo===e.grupo && x.item===e.item)) return;
+    const d = Math.min(+e.data.slice(8,10), ultDia);
+    db.push({ ...e, id:novoId(), data:`${prefixo()}-${pad(d)}` }); n++;
+  });
+  gravar(); toast(n ? `${n} fixo(s) copiado(s).` : 'Os fixos já estão neste mês.'); render();
+}
+
+/* Ano (formato da planilha) */
+function buildAno(y){
+  const rows = [];
+  const sum = fn => { const v = Array(12).fill(0);
+    db.forEach(e => { if (+e.data.slice(0,4) === y && fn(e)) v[+e.data.slice(5,7)-1] += e.valor; }); return v; };
+  const tot = v => v.reduce((a,b) => a+b, 0);
+  const R = sum(e => e.tipo==='renda'), D = sum(e => e.tipo==='despesa');
+  const E = sum(e => e.tipo==='economia' && deduz(e)), P = sum(e => e.tipo==='emprestimo');
+  const res = R.map((r,i) => r - D[i]), disp = res.map((r,i) => r - E[i] - P[i]);
+  rows.push({k:'sec', l:'Resumo'});
+  [['Renda Total',R],['Despesas Totais',D],['Resultado Líquido',res],['Disponível para gastar',disp]]
+    .forEach(([l,v]) => rows.push({k:'tot', l, v, t:tot(v)}));
+  ['renda','economia','emprestimo','despesa'].forEach(tp => {
+    const T = TIPOS[tp], multi = Object.keys(T.grupos).length > 1;
+    rows.push({k:'sec', l:T.secao});
+    Object.entries(T.grupos).forEach(([g,its]) => {
+      if (multi) rows.push({k:'grp', l:g});
+      its.forEach(it => { const v = sum(e => e.tipo===tp && e.grupo===g && e.item===it); rows.push({k:'item', l:it, v, t:tot(v)}); });
+      const v = sum(e => e.tipo===tp && e.grupo===g);
+      rows.push({k:'tot', l:'Total ' + g, v, t:tot(v)});
+    });
+  });
+  return rows;
+}
+function vAno(){
+  const rows = buildAno(ano);
+  return `<div class="card tbl"><table>
+    <thead><tr><th>${ano}</th>${MES.map(m => `<th>${m}</th>`).join('')}<th>TOTAL</th></tr></thead>
+    <tbody>${rows.map(r => r.v
+      ? `<tr class="${r.k}"><td>${esc(r.l)}</td>${r.v.map(x => `<td class="${x?'':'z'}">${num(x)}</td>`).join('')}<td>${num(r.t)}</td></tr>`
+      : `<tr class="${r.k}"><td>${esc(r.l)}</td>${'<td></td>'.repeat(13)}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+/* Dados */
+function vDados(){
+  return `<div class="card">
+    <div class="lbl">Exportar</div>
+    <button class="btn sec" onclick="expAno()">Resumo anual ${ano} (CSV, formato da planilha)</button>
+    <button class="btn sec" onclick="expLanc()">Todos os lançamentos (CSV)</button>
+    <button class="btn sec" onclick="expJSON()">Backup completo (JSON)</button>
+    <div class="lbl">Importar</div>
+    <button class="btn sec" onclick="document.getElementById('fImp').click()">Restaurar backup (JSON)</button>
+    <input id="fImp" type="file" accept=".json,application/json" hidden onchange="impJSON(this)">
+    <div class="lbl">Zona de risco</div>
+    <button class="btn sec danger" onclick="apagarTudo()">Apagar todos os dados</button>
+    <p class="d" style="margin-top:12px;font-size:13px">${db.length} lançamento(s) salvos neste navegador. Os dados ficam apenas neste aparelho, faça backup com frequência.</p>
+  </div>`;
+}
+function baixar(nome, conteudo, tipo){
+  const b = new Blob([conteudo], {type:tipo}), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvN = v => v.toFixed(2).replace('.', ',');
+const csvT = s => `"${String(s).replace(/"/g,'""')}"`;
+function expAno(){
+  const L = [[`Orçamento ${ano}`, ...MES, 'TOTAL'].map(csvT).join(';')];
+  buildAno(ano).forEach(r => L.push(r.v ? [csvT(r.l), ...r.v.map(csvN), csvN(r.t)].join(';') : csvT(r.l.toUpperCase())));
+  baixar(`orcamento_${ano}.csv`, '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function expLanc(){
+  const L = ['Data;Tipo;Categoria;Item;Valor;Obs;Fixo'];
+  [...db].sort((a,b) => a.data.localeCompare(b.data)).forEach(e => L.push(
+    [e.data.split('-').reverse().join('/'), (TIPOS[e.tipo]||{}).label || e.tipo, e.grupo, e.item].map(csvT)
+      .concat(csvN(e.valor), csvT(e.obs || ''), e.fixo ? 'Sim' : 'Não').join(';')));
+  baixar('lancamentos.csv', '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function expJSON(){
+  baixar(`backup_financas_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(db, null, 1), 'application/json');
+}
+function impJSON(inp){
+  const fl = inp.files[0]; if (!fl) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result); if (!Array.isArray(d)) throw 0;
+      if (!confirm(`Substituir os dados atuais por ${d.length} lançamento(s) do backup?`)) return;
+      db = d; gravar(); toast('Backup restaurado.'); render();
+    } catch(e){ toast('Arquivo inválido.'); }
+  };
+  rd.readAsText(fl); inp.value = '';
+}
+function apagarTudo(){
+  if (confirm('Apagar todos os lançamentos? Esta ação não pode ser desfeita.')){ db = []; gravar(); render(); }
+}
+
+render();
+</script>
+</body>
+</html>
